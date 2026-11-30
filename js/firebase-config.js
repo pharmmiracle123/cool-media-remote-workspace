@@ -1,18 +1,11 @@
-/**
- * 1) Firebase Console -> create a NEW project for Cool Media Remote Workspace
- * 2) Authentication -> Sign-in method -> enable GOOGLE (only provider used)
- * 3) Authentication -> Settings -> Authorized domains -> add your live domain
- * 4) Firestore Database -> create database, then paste firestore.rules
- * 5) Project settings -> Your apps -> Web app -> copy the config below
- */
 export const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCDz8qQb_LeBR0FtbBHbxmMYsPcCAimmaY",
+  authDomain: "data-5a6e8.firebaseapp.com",
+  projectId: "data-5a6e8",
+  storageBucket: "data-5a6e8.firebasestorage.app",
+  messagingSenderId: "993633016625",
+  appId: "1:993633016625:web:d4a740e3efd635f958ae10"
 };
 
-/** Primary admin Google account. Must ALSO be set inside firestore.rules (isPrimaryAdmin). */
-export const ADMIN_EMAIL = "YOUR_ADMIN_GMAIL@gmail.com";
+/** Primary admin. Sign in with GOOGLE using this email. */
+export const ADMIN_EMAIL = "enzopandolfiprice@gmail.com";
