@@ -1,63 +1,29 @@
 # Cool Media Remote Workspace
 
-**Advertising × Freelance Collaboration Platform**
-
-Modern animated frontend inspired by cool.co aesthetics — for an advertising company that partners with freelance platforms.
-
-## Concept
-
-- **Cool Media Remote Workspace** is an advertising company (not a pure freelance marketplace).
-- Partners: **Micro1** (primary payout), **Mecor**, **Outliner**.
-- Freelancers must register on Micro1: https://www.talent.micro1.ai/register
-- **Enrollment: USD 206** (one-time) covers:
-  - Membership badge & verified profile
-  - One-on-one tutor (platform navigation + workflow)
-  - Premium tools access
-  - Weekly Zoom meetings
-  - Workflow training across collaborative platforms
-  - Weekly development updates
-- Application flow: copy professional message → open **Customer Care** (Smartsupp live chat) → paste & send
-- Dashboard: Available / Pending / Completed projects
+In collaboration with **Micro1**. Members get a membership card, guidance, tools and training to prepare for remote jobs. Hiring decisions stay with the platforms; no job is guaranteed.
 
 ## Pages
+| File | What it does |
+|---|---|
+| `index.html` | Landing, collaboration (what Cool Media is / what Micro1 is), animated explainer video, partners (Micro1, Mercor, Outlier, Handshake, CrowdGen), membership card, testimonials |
+| `login.html`, `signup.html` | **Google sign-in only**. Admin goes to `admin.html`, members to `dashboard.html` |
+| `dashboard.html` | Each member's own dashboard: vin scores (Growth rate, Integrity, Discipline, Promotion potential), membership card, track record in $, admin feedback. Everything starts at vin0 / $0 |
+| `admin.html` | Membership requests (approve/decline), users by email with inline vin editing, per-user prices, testimonials manager |
+| `membership.html` | USD 206 package and application message |
 
-| File | Description |
-|------|-------------|
-| `index.html` | Landing — hero, particles, orbs, features, partners |
-| `membership.html` | USD 206 package, benefits, application message + copy, chat CTA |
-| `dashboard.html` | Project tabs |
-| `signup.html` / `login.html` | Auth demos |
+## Setup (5 minutes)
+1. Firebase Console: create a **new** project for this site.
+2. Authentication: enable **Google**. Add your live domain under Settings, Authorized domains.
+3. Firestore: create the database, then paste `firestore.rules` (Rules tab, Publish).
+4. Paste your web app config into `js/firebase-config.js`.
+5. Set your admin Gmail in **two places**: `ADMIN_EMAIL` in `js/firebase-config.js` and `isPrimaryAdmin()` in `firestore.rules`.
+6. Sign in with that Google account: you land on the admin dashboard.
 
-## Customer Care Chat
+## How membership approval works
+A member signs in with Google and their profile is created at vin0 / $0. If a profile could not be created, their dashboard shows **Approve my membership**; the request appears live in the admin page.
 
-**Smartsupp** live chat is installed site-wide with key  
-`1f700be20e1bc02c7752f7565e0a8723b743918b`.
+## Explainer video
+`js/explainer.js` plays six animated scenes with captions and optional browser voice-over. The full script is under the video on the home page; use it in any AI video tool (HeyGen, Synthesia, etc.) if you want a rendered MP4.
 
-The floating Smartsupp widget appears bottom-right on every page.  
-On the Membership page, “Open Customer Care Chat” calls `smartsupp('chat:open')`.
-
-## Run
-
-Open `index.html` or:
-
-```bash
-npx serve .
-```
-
-## Tech
-
-HTML / CSS / Vanilla JS · Google Fonts · Canvas particles · Ambient orbs · Scroll reveals · Smartsupp
-
----
-
-© 2025 Cool Media Remote Workspace
-
-## Dropdown menu (fixed)
-
-- A single handler in `js/main.js` controls the dropdown on every page (open/close on tap, closes on link tap, outside tap, or Esc).
-- The duplicate handler in `index.html` was removed (two handlers cancelled each other out, so the menu never opened).
-- The broken chat-script tail of `index.html` was repaired.
-
-## Logo (Tailwind)
-
-- No image is used. The brand is plain text (COOL MEDIA / Remote Workspace) styled with Tailwind CSS; the banner uses the same background as the page (`--bg-deep`).
+## Notes
+Smartsupp live chat stays on every page. Testimonials are added by the admin only; the section stays hidden until one exists.

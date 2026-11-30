@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — Cool Media Remote Workspace</title>
+  <title>My dashboard — Cool Media Remote Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@300;400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/portal.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -36,221 +37,65 @@
     </div>
     <nav class="navbar">
       <div class="nav-inner">
-        <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="membership.html">Membership</a>
-        <a href="dashboard.html" class="active">Dashboard</a>
-        <a href="login.html" class="btn btn-ghost btn-sm">Log out</a>
-        </div>
+        <div class="nav-links"><a href="index.html">Home</a><a href="membership.html">Membership</a><a id="adminLink" href="admin.html" class="btn btn-ghost btn-sm is-hidden">Admin</a><button type="button" id="signOutBtn" class="btn btn-primary btn-sm">Sign out</button></div>
         <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" type="button">
           <span></span><span></span><span></span>
         </button>
       </div>
     </nav>
   </header>
-
-  <div class="dashboard-layout">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-user">
-        <div class="avatar">AR</div>
-        <div class="user-info">
-          <h4>Alex Rivera</h4>
-          <span>Verified Member</span>
+  <main class="pt-wrap">
+    <div class="pt-skel" id="skeleton" aria-hidden="true"></div>
+    <div id="app" hidden>
+      <section class="pt-card pt-member" id="member" hidden>
+        <span class="pt-icon" aria-hidden="true">✓</span>
+        <h2 id="member-title">Activate your membership</h2>
+        <p id="member-text">Your profile is not active yet. Tap the button below and your admin will approve it, then your personal dashboard opens here automatically.</p>
+        <button type="button" class="btn btn-primary" id="btn-approve">Approve my membership</button>
+        <p class="pt-hint" id="member-email"></p>
+        <p class="pt-hint" id="member-debug"></p>
+      </section>
+      <section class="pt-card pt-hero">
+        <div><p class="pt-eyebrow" id="greet"></p><h1 id="uname"></h1><p class="pt-sub" id="umeta"></p></div>
+        <div class="pt-ring" aria-label="Overall score">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="ptg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b2c"/><stop offset=".5" stop-color="#ff3d6e"/><stop offset="1" stop-color="#00d4c8"/></linearGradient></defs>
+            <circle class="trk" cx="60" cy="60" r="52"/><circle id="ring-arc" cx="60" cy="60" r="52"/></svg>
+          <div class="pt-ring-in"><span id="ring-num">0%</span><span id="ring-label"></span></div>
         </div>
-      </div>
-
-      <nav class="sidebar-nav">
-        <a href="#" class="active"><span class="icon">📋</span> Projects</a>
-        <a href="membership.html"><span class="icon">💳</span> Membership Card</a>
-        <a href="#"><span class="icon">💰</span> Payouts (Micro1)</a>
-        <a href="#"><span class="icon">⚙️</span> Settings</a>
-        <a href="index.html"><span class="icon">🏠</span> Back to Home</a>
-      </nav>
-
-      <div style="margin-top:40px;padding:16px;background:rgba(0,212,200,0.06);border-radius:12px;border:1px solid rgba(0,212,200,0.15);">
-        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;">PAYOUT PARTNER</div>
-        <div style="font-weight:600;color:var(--accent-teal);">Micro1</div>
-        <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">Connected · Ready</div>
-      </div>
-    </aside>
-
-    <!-- Main -->
-    <main class="main-content">
-      <h1 class="page-title">Your Projects</h1>
-      <p class="page-sub">Available opportunities from Cool Media Remote Workspace advertising campaigns. Complete work and get paid via Micro1.</p>
-
-      <div class="tabs">
-        <button class="tab active" data-tab="available">Available <span class="count">6</span></button>
-        <button class="tab" data-tab="pending">Pending <span class="count">2</span></button>
-        <button class="tab" data-tab="completed">Completed <span class="count">11</span></button>
-      </div>
-
-      <!-- Available -->
-      <div class="projects-grid stagger visible" data-panel="available">
-        <article class="project-card">
-          <span class="status available">Available</span>
-          <h3>Dynamic Banner Set — CTV Launch</h3>
-          <div class="meta">
-            <span>🎨 Creative</span>
-            <span>Due in 5 days</span>
-          </div>
-          <p>Design 12 responsive banner variations for a major CTV campaign. Brand guidelines and assets provided.</p>
-          <div class="footer">
-            <span class="project-budget">$1,850</span>
-            <button class="btn btn-primary btn-sm">Apply</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status available">Available</span>
-          <h3>Social Ad Copy & Hook Testing</h3>
-          <div class="meta">
-            <span>✍️ Copywriting</span>
-            <span>Due in 3 days</span>
-          </div>
-          <p>Write and iterate 20 short-form ad hooks for Meta & TikTok. Performance data will be shared after first flight.</p>
-          <div class="footer">
-            <span class="project-budget">$920</span>
-            <button class="btn btn-primary btn-sm">Apply</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status available">Available</span>
-          <h3>Landing Page Optimization Audit</h3>
-          <div class="meta">
-            <span>📊 Strategy</span>
-            <span>Due in 7 days</span>
-          </div>
-          <p>Full CRO audit of three product landing pages. Recommendations must include prioritised experiment backlog.</p>
-          <div class="footer">
-            <span class="project-budget">$2,400</span>
-            <button class="btn btn-primary btn-sm">Apply</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status available">Available</span>
-          <h3>Video Storyboard — Brand Film</h3>
-          <div class="meta">
-            <span>🎬 Motion</span>
-            <span>Due in 10 days</span>
-          </div>
-          <p>Create a detailed 60-second brand film storyboard with shot list and music direction notes.</p>
-          <div class="footer">
-            <span class="project-budget">$1,600</span>
-            <button class="btn btn-primary btn-sm">Apply</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status available">Available</span>
-          <h3>Audience Persona Research Pack</h3>
-          <div class="meta">
-            <span>🔍 Research</span>
-            <span>Due in 6 days</span>
-          </div>
-          <p>Build 4 detailed buyer personas for a B2B SaaS client based on first-party data and interviews.</p>
-          <div class="footer">
-            <span class="project-budget">$1,350</span>
-            <button class="btn btn-primary btn-sm">Apply</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status available">Available</span>
-          <h3>Email Sequence — Product Launch</h3>
-          <div class="meta">
-            <span>✉️ Lifecycle</span>
-            <span>Due in 4 days</span>
-          </div>
-          <p>Write a 7-email launch sequence including subject lines, preview text, and A/B variants.</p>
-          <div class="footer">
-            <span class="project-budget">$780</span>
-            <button class="btn btn-primary btn-sm">Apply</button>
-          </div>
-        </article>
-      </div>
-
-      <!-- Pending -->
-      <div class="projects-grid" data-panel="pending" style="display:none;">
-        <article class="project-card">
-          <span class="status pending">Pending Review</span>
-          <h3>Meta Creative Refresh — Q4</h3>
-          <div class="meta">
-            <span>🎨 Creative</span>
-            <span>Submitted 2 days ago</span>
-          </div>
-          <p>You delivered 8 new static + 4 motion concepts. Awaiting client feedback from the Cool Media team.</p>
-          <div class="footer">
-            <span class="project-budget">$2,100</span>
-            <button class="btn btn-ghost btn-sm">View Status</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status pending">In Progress</span>
-          <h3>Performance Report Template</h3>
-          <div class="meta">
-            <span>📈 Analytics</span>
-            <span>Due tomorrow</span>
-          </div>
-          <p>Building an automated weekly reporting template in Looker Studio for three active campaigns.</p>
-          <div class="footer">
-            <span class="project-budget">$1,450</span>
-            <button class="btn btn-ghost btn-sm">Continue</button>
-          </div>
-        </article>
-      </div>
-
-      <!-- Completed -->
-      <div class="projects-grid" data-panel="completed" style="display:none;">
-        <article class="project-card">
-          <span class="status completed">Completed</span>
-          <h3>Brand Guidelines Update</h3>
-          <div class="meta">
-            <span>🎨 Creative</span>
-            <span>Paid via Micro1</span>
-          </div>
-          <p>Updated visual system and messaging framework for a multi-location franchise client.</p>
-          <div class="footer">
-            <span class="project-budget">$3,200 ✓</span>
-            <button class="btn btn-ghost btn-sm">View Details</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status completed">Completed</span>
-          <h3>Search Campaign Structure</h3>
-          <div class="meta">
-            <span>🔍 Media</span>
-            <span>Paid via Micro1</span>
-          </div>
-          <p>Rebuilt Google Ads account architecture with 14 campaigns and full keyword taxonomy.</p>
-          <div class="footer">
-            <span class="project-budget">$1,900 ✓</span>
-            <button class="btn btn-ghost btn-sm">View Details</button>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <span class="status completed">Completed</span>
-          <h3>UGC Brief & Creator Outreach</h3>
-          <div class="meta">
-            <span>🤝 Influencer</span>
-            <span>Paid via Micro1</span>
-          </div>
-          <p>Created creator brief and shortlisted 25 micro-influencers for a product seeding campaign.</p>
-          <div class="footer">
-            <span class="project-budget">$1,100 ✓</span>
-            <button class="btn btn-ghost btn-sm">View Details</button>
-          </div>
-        </article>
-      </div>
-    </main>
-  </div>
+      </section>
+      <p class="pt-empty" id="empty" hidden>Your scores have not been published yet. They will appear here the moment your admin updates them.</p>
+      <section class="pt-grid" id="metrics" aria-live="polite"></section>
+      <section class="pt-mc"><div class="membership-card-preview"><div class="card-content">
+        <div class="card-header"><div class="card-brand">Cool Media Remote Workspace</div><div class="card-badge">VERIFIED</div></div>
+        <div class="card-chip"></div><div class="card-number" id="mc-id">CM • •••• • •••• • MEMBER</div>
+        <div class="card-footer"><div><div class="card-name" id="mc-name">Member</div><div class="card-valid" id="mc-since"></div></div>
+        <div style="text-align:right;"><div style="font-size:0.7rem;color:var(--text-muted);">IN COLLABORATION WITH</div><div style="font-weight:600;color:var(--accent-teal);">Micro1</div></div></div>
+      </div></div></section>
+      <section class="pt-track" id="track">
+        <p class="pt-eyebrow">Your engagement</p><h2>My track record</h2>
+        <p class="pt-sub">Your personal figures start at $0 and are updated by your admin. Changes appear here instantly.</p>
+        <div class="pt-stats">
+          <div class="pt-card pt-stat"><strong id="stat-payments">$0</strong><span>Completed project payments</span></div>
+          <div class="pt-card pt-stat"><strong id="stat-projects">0</strong><span>Completed projects</span></div>
+          <div class="pt-card pt-stat"><strong id="stat-enrollment">$0</strong><span>Enrollment investment</span></div>
+          <div class="pt-card pt-stat"><strong id="stat-profile">$0</strong><span>Profile &amp; portfolio setup</span></div>
+        </div>
+        <div class="pt-projs">
+          <article class="pt-card tr-proj"><span class="tr-badge">Pending</span><h3>Project one</h3><p>Amount recorded by your admin for this project.</p><div class="tr-foot"><b id="pay-copy">Part of $0</b><span class="tr-status">Pending</span></div></article>
+          <article class="pt-card tr-proj"><span class="tr-badge">Pending</span><h3>Project two</h3><p>Amount recorded by your admin for this project.</p><div class="tr-foot"><b id="pay-trans">Part of $0</b><span class="tr-status">Pending</span></div></article>
+          <article class="pt-card tr-proj"><span class="tr-badge">Pending</span><h3>Next project</h3><p>Your upcoming project and its amount.</p><div class="tr-foot"><b id="pay-next">Part of $0</b><span class="tr-status">Pending</span></div></article>
+        </div>
+        <div class="pt-card pt-invest">
+          <div><small>Enrollment</small><b id="inv-enrollment">$0</b></div><div><small>Profile &amp; portfolio</small><b id="inv-profile">$0</b></div>
+          <div><small>Combined setup</small><b id="inv-combined">$0</b></div><div><small>Return to date</small><b id="inv-return" style="color:var(--accent-teal-soft)">$0</b></div>
+        </div>
+      </section>
+      <section class="pt-card pt-note" id="notecard" hidden><h2>Feedback from your admin</h2><p id="note"></p></section>
+      <p class="pt-updated" id="updated"></p>
+    </div>
+  </main>
 <script src="js/main.js"></script>
+<script type="module" src="js/dashboard.js"></script>
 
   <!-- Smartsupp Live Chat -->
   <script type="text/javascript">

@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isPrimaryAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == "YOUR_ADMIN_GMAIL@gmail.com";
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin()
+        || (signedIn()
+            && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin");
+    }
+
+    function validPrices(p) {
+      return p is map
+        && p.keys().hasOnly(['completedPayments','completedProjects','enrollmentInvestment','profileSetup',
+                             'projectPayCopywriting','projectPayTranslation','projectPayNext','returnToDate'])
+        && p.completedPayments is number && p.completedPayments >= 0 && p.completedPayments <= 100000000
+        && p.completedProjects is number && p.completedProjects >= 0 && p.completedProjects <= 100000000
+        && p.enrollmentInvestment is number && p.enrollmentInvestment >= 0 && p.enrollmentInvestment <= 100000000
+        && p.profileSetup is number && p.profileSetup >= 0 && p.profileSetup <= 100000000
+        && p.projectPayCopywriting is number && p.projectPayCopywriting >= 0 && p.projectPayCopywriting <= 100000000
+        && p.projectPayTranslation is number && p.projectPayTranslation >= 0 && p.projectPayTranslation <= 100000000
+        && p.projectPayNext is number && p.projectPayNext >= 0 && p.projectPayNext <= 100000000
+        && p.returnToDate is number && p.returnToDate >= 0 && p.returnToDate <= 100000000;
+    }
+
+    function validMetrics(m) {
+      return m is map
+        && m.keys().hasOnly(['growthRate','integrity','discipline','promotionPotential'])
+        && m.growthRate is number && m.growthRate >= 0 && m.growthRate <= 1000
+        && m.integrity is number && m.integrity >= 0 && m.integrity <= 1000
+        && m.discipline is number && m.discipline >= 0 && m.discipline <= 1000
+        && m.promotionPotential is number && m.promotionPotential >= 0 && m.promotionPotential <= 1000;
+    }
+
+    function newUserShape(d, uid) {
+      return d.uid == uid
+        && d.keys().hasOnly(['uid','email','displayName','photoURL','role','metrics','prices','createdAt','lastLogin'])
+        && d.metrics == {'growthRate': 0, 'integrity': 0, 'discipline': 0, 'promotionPotential': 0}
+        && d.prices == {'completedPayments': 0, 'completedProjects': 0, 'enrollmentInvestment': 0, 'profileSetup': 0, 'projectPayCopywriting': 0, 'projectPayTranslation': 0, 'projectPayNext': 0, 'returnToDate': 0};
+    }
+
+    // Users ask to be added; admins approve or decline
+    match /membershipRequests/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid','email','displayName','status','requestedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100;
+      allow update: if signedIn() && (
+        (request.auth.uid == userId
+          && resource.data.status == 'declined'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','requestedAt']))
+        ||
+        (isAdmin()
+          && request.resource.data.status in ['approved','declined']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedAt','decidedBy'])));
+      allow delete: if false;
+    }
+
+    function validTestimonial(d) {
+      return d.keys().hasOnly(['name','role','text','createdAt','updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.role is string && d.role.size() <= 80
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 600;
+    }
+
+    // Public reading, admin-only writing
+    match /testimonials/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validTestimonial(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      // Owner creates their own profile at $0 (never as admin, except the verified primary admin).
+      // An admin may also create a profile when approving a membership request.
+      allow create: if signedIn()
+        && newUserShape(request.resource.data, userId)
+        && (
+          (request.auth.uid == userId
+            && (request.resource.data.role == "user"
+                || (isPrimaryAdmin() && request.resource.data.role == "admin")))
+          || (isAdmin() && request.resource.data.role == "user")
+        );
+
+      // Members: harmless profile fields only. Admins: role + metrics (validated).
+      allow update: if signedIn() && (
+        (request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['lastLogin','displayName','photoURL']))
+        ||
+        (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['role','metrics','metricsNote','metricsUpdatedAt','metricsUpdatedBy','prices','pricesUpdatedAt','pricesUpdatedBy'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['prices'])
+              || validPrices(request.resource.data.prices))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['metrics'])
+              || validMetrics(request.resource.data.metrics))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['metricsNote'])
+              || request.resource.data.metricsNote.size() <= 280))
+      );
+
+      allow delete: if false;
+    }
+  }
+}
