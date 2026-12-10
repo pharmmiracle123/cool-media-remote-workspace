@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@300;400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/portal.css" />
+  <link rel="stylesheet" href="css/chat.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -37,7 +38,7 @@
     </div>
     <nav class="navbar">
       <div class="nav-inner">
-        <div class="nav-links"><a href="index.html">Home</a><a href="dashboard.html">My dashboard</a><button type="button" id="btn-admin-signout" class="btn btn-primary btn-sm">Sign out</button></div>
+        <div class="nav-links"><a href="index.html">Home</a><a href="#support">Customer chats</a><a href="dashboard.html">My dashboard</a><button type="button" id="btn-admin-signout" class="btn btn-primary btn-sm">Sign out</button></div>
         <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" type="button">
           <span></span><span></span><span></span>
         </button>
@@ -48,6 +49,11 @@
   <div id="admin-denied" class="admin-shell is-hidden"><div class="admin-card"><h2>Admin access only</h2><p id="denied-message" class="card-desc"></p><button type="button" class="btn btn-primary" id="btn-admin-signin">Sign in with Google</button></div></div>
   <div id="admin-app" class="admin-shell is-hidden">
     <div><h1>Admin dashboard</h1><p>Approve members, edit each member’s vin scores and personal prices, and manage testimonials. Changes appear live on the member’s dashboard.</p></div>
+
+    <section class="admin-card" id="support">
+      <h2>Customer Care inbox <span class="muted" id="chat-count" style="font-size:.9rem;font-weight:400"></span></h2>
+      <div class="cc-inbox"><div class="cc-threads"></div><div class="cc-convo"></div></div>
+    </section>
 
     <section class="admin-card">
       <h2>Membership requests <span class="muted" id="requests-count" style="font-size:.9rem;font-weight:400"></span></h2>
@@ -96,5 +102,6 @@
   </script>
   <noscript>Powered by <a href="https://www.smartsupp.com" target="_blank" rel="noopener">Smartsupp</a></noscript>
 
+<script type="module" src="js/chat-admin.js"></script>
 </body>
 </html>

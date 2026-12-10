@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@300;400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/portal.css" />
+  <link rel="stylesheet" href="css/chat.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -185,26 +186,9 @@ Thank you.</pre>
           <button type="button" class="btn btn-primary btn-lg" id="open-chat-btn" style="width:100%;margin-top:8px;">
             Open Customer Care Chat →
           </button>
-          <p class="chat-note">Powered by Smartsupp · Response during support hours</p>
+          <p class="chat-note">Chat with us here · Response during support hours</p>
           <script>
-          document.getElementById('open-chat-btn')?.addEventListener('click', function() {
-            if (typeof smartsupp === 'function') {
-              smartsupp('chat:open');
-            } else {
-              // Widget may still be loading
-              var tries = 0;
-              var iv = setInterval(function() {
-                tries++;
-                if (typeof smartsupp === 'function') {
-                  smartsupp('chat:open');
-                  clearInterval(iv);
-                } else if (tries > 20) {
-                  clearInterval(iv);
-                  alert('Chat is loading. Please use the chat bubble in the bottom-right corner.');
-                }
-              }, 250);
-            }
-          });
+          document.getElementById('open-chat-btn')?.addEventListener('click', function() { window.openCareChat?.(); });
           </script>
         </div>
       </div>
@@ -295,5 +279,6 @@ Thank you.</pre>
   </script>
 
 <script type="module" src="js/nav-auth.js"></script>
+<script type="module" src="js/chat-widget.js"></script>
 </body>
 </html>

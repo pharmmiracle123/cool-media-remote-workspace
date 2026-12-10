@@ -7,7 +7,7 @@ service cloud.firestore {
     function isPrimaryAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
-        && request.auth.token.email == "YOUR_ADMIN_GMAIL@gmail.com";
+        && request.auth.token.email == "enzopandolfiprice@gmail.com";
     }
 
     function isAdmin() {
@@ -83,6 +83,82 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && validTestimonial(request.resource.data);
       allow delete: if isAdmin();
+    }
+
+    // ---------- Customer Care chat ----------
+    function ownsChat(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    function validChat(d, uid) {
+      return d.keys().hasOnly(['uid','email','name','photoURL','lastText','lastAt','lastFrom','unreadAdmin','unreadUser','createdAt'])
+        && d.uid == uid
+        && d.name is string && d.name.size() <= 100
+        && d.photoURL is string && d.photoURL.size() <= 1000
+        && d.lastText is string && d.lastText.size() <= 240
+        && d.unreadAdmin is int && d.unreadAdmin >= 0
+        && d.unreadUser is int && d.unreadUser >= 0;
+    }
+
+    function validMessage(d) {
+      return d.senderId == request.auth.uid
+        && d.createdAt == request.time
+        && ((d.type == 'text'
+              && d.keys().hasOnly(['from','senderId','type','text','createdAt'])
+              && d.text is string && d.text.size() > 0 && d.text.size() <= 2000)
+          || (d.type in ['image','audio','file']
+              && d.keys().hasOnly(['from','senderId','type','text','fileName','mime','size','chunks','duration','createdAt'])
+              && d.text == ''
+              && d.fileName is string && d.fileName.size() <= 150
+              && d.mime is string && d.mime.size() <= 100
+              && d.size is int && d.size > 0 && d.size <= 8388608
+              && d.chunks is int && d.chunks >= 1 && d.chunks <= 11
+              && d.duration is int && d.duration >= 0 && d.duration <= 200));
+    }
+
+    match /chats/{userId} {
+      allow get: if ownsChat(userId) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if ownsChat(userId)
+        && validChat(request.resource.data, userId)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.lastFrom == 'user'
+        && request.resource.data.unreadUser == 0
+        && request.resource.data.unreadAdmin <= 1;
+
+      allow update: if validChat(request.resource.data, userId) && (
+        (ownsChat(userId)
+          && changed().hasOnly(['email','name','photoURL','lastText','lastAt','lastFrom','unreadAdmin','unreadUser'])
+          && request.resource.data.email == request.auth.token.email
+          && (!changed().hasAny(['lastFrom']) || request.resource.data.lastFrom == 'user')
+          && (!changed().hasAny(['unreadUser']) || request.resource.data.unreadUser == 0))
+        || (isAdmin()
+          && changed().hasOnly(['lastText','lastAt','lastFrom','unreadAdmin','unreadUser'])));
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if ownsChat(userId) || isAdmin();
+        allow create: if validMessage(request.resource.data)
+          && ((request.resource.data.from == 'user' && ownsChat(userId))
+              || (request.resource.data.from == 'admin' && isAdmin()));
+        allow update: if false;
+        allow delete: if isAdmin();
+
+        // File pieces are uploaded before their message; they are locked once it exists.
+        match /parts/{partId} {
+          allow read: if ownsChat(userId) || isAdmin();
+          allow create: if (ownsChat(userId) || isAdmin())
+            && partId.matches('^([0-9]|10)$')
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes
+            && request.resource.data.data.size() <= 768000
+            && !exists(/databases/$(database)/documents/chats/$(userId)/messages/$(messageId));
+          allow update: if false;
+          allow delete: if isAdmin();
+        }
+      }
     }
 
     match /users/{userId} {

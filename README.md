@@ -27,3 +27,7 @@ A member signs in with Google and their profile is created at vin0 / $0. If a pr
 
 ## Notes
 Smartsupp live chat stays on every page. Testimonials are added by the admin only; the section stays hidden until one exists.
+
+## Customer Care chat
+Customers use the **Customer Care** button (bottom-left on the home, membership and dashboard pages) after Google sign-in. Admin replies in **Customer Care inbox** on `admin.html`. Text, photos, files (up to 8 MB) and voice notes (up to 3 minutes) work both ways.
+Publish the new `firestore.rules` before testing. Attachments are stored in Firestore, so they count against its storage and daily quotas; delete large old messages from the inbox when needed.
